@@ -10,7 +10,13 @@ const {
   validateSubmission,
 } = require("./validation.cjs");
 
-const app = cloudbase.init();
+const usePostgres = process.env.FRISBEE_POSTGRES === "true";
+const app = usePostgres
+  ? require("./postgres.cjs").connect(cloudbase.init({
+      env: process.env.TCB_ENV,
+      accessKey: process.env.CLOUDBASE_APIKEY,
+    }))
+  : cloudbase.init();
 const db = app.database();
 
 const COLLECTION_NAME = process.env.MEMBERS_COLLECTION || "members";
@@ -50,7 +56,7 @@ const getRequestId = (context = {}) =>
 
 const getIdentity = async (context) => {
   try {
-    const authContext = await app.auth().getAuthContext(context);
+    const authContext = usePostgres ? context.identity : await app.auth().getAuthContext(context);
     const uid = String(authContext?.uid || "").trim();
 
     if (!uid) {
@@ -977,3 +983,7 @@ exports.main = async (event, context) => {
     return fail("SERVICE_UNAVAILABLE", "名册服务暂时不可用，请稍后重试。", requestId);
   }
 };
+
+if (usePostgres && require.main === module) {
+  require("./http.cjs").serve(exports.main, db);
+}
