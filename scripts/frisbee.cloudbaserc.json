@@ -1,0 +1,22 @@
+{
+  "version": "2.0",
+  "envId": "{{env.VITE_CLOUDBASE_ENV_ID}}",
+  "region": "ap-shanghai",
+  "functionRoot": "./cloudfunctions",
+  "functions": [{
+    "name": "frisbee-api",
+    "type": "HTTP",
+    "handler": "index.main",
+    "runtime": "Nodejs24.11",
+    "timeout": 30,
+    "memorySize": 1024,
+    "installDependency": false,
+    "envVariables": {
+      "FRISBEE_POSTGRES": "true",
+      "FRISBEE_ORIGIN": "{{env.FRISBEE_ORIGIN}}",
+      "CLOUDBASE_APIKEY": "{{env.CLOUDBASE_APIKEY}}",
+      "PUBLISH_KEY": "{{env.PUBLISH_KEY}}",
+      "ADMIN_UID": "{{env.ADMIN_UID}}"
+    }
+  }]
+}
